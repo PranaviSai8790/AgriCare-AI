@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f43">
+  <meta name="description" content="AgriCare AI — Offline-first crop disease detection, farming guide, scan history, and voice assistant for farmers.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>AgriCare AI</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+
+  <link rel="stylesheet" href="/static/css/variables.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop / Laptop Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand-block">
+        <img src="/static/icons/icon.svg" alt="AgriCare AI" class="brand-logo" width="42" height="42">
+        <div>
+          <span class="brand-name" data-i18n="appName">AgriCare AI</span>
+          <span class="brand-tagline" data-i18n="appTagline">Offline Smart Farming</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Dashboard Sections">
+        <button type="button" class="nav-item active" data-view="home" role="tab" aria-selected="true">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+          <span data-i18n="navHome">Home</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="detect" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/>
+            <path d="M16 8c-4.5 0-8 3-8 7.5 0 .8.2 1.5.5 2 .5.3 1.2.5 2 .5C15 18 18 14.5 18 10c0-.7-.1-1.3-.2-2-.6 0-1.2 0-1.8 0z"/>
+            <path d="M9 17c2-2 4.5-4.5 7-6"/>
+          </svg>
+          <span data-i18n="navDetect">Crop Scan</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="guide" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M8 7h8M8 11h6"/>
+          </svg>
+          <span data-i18n="navGuide">Farming Guide</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="history" role="tab" aria-selected="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span data-i18n="navHistory">Scan History</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="offline-box">
+          <div class="offline-box-title">
+            <span class="dot-indicator" id="sidebarOfflineDot"></span>
+            <span data-i18n="offlineReadyTitle">Offline-First PWA</span>
+          </div>
+          <p class="offline-box-text" id="swStatusText" data-i18n="swChecking">Preparing offline cache...</p>
+        </div>
+        <button type="button" id="installAppBtn" class="btn btn-secondary btn-full hidden">
+          <span data-i18n="installApp">Install App</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="/static/icons/icon.svg" alt="AgriCare AI" class="mobile-logo" width="34" height="34">
+          <div>
+            <h1 class="page-title" id="pageTitle" data-i18n="homePageTitle">Farmer Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle" data-i18n="homePageSubtitle">Smart crop care designed to work anywhere, even without internet.</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <button type="button" id="speechStopGlobalBtn" class="speech-active-pill hidden" aria-label="Stop Voice Output">
+            <span class="pulse-wave" aria-hidden="true"></span>
+            <span data-i18n="stopVoice">Stop Voice</span>
+          </button>
+
+          <div class="status-pill" id="connectionBadge" role="status" aria-live="polite">
+            <span class="status-dot" id="connectionDot"></span>
+            <span id="connectionText">Online</span>
+          </div>
+
+          <div class="lang-picker">
+            <label for="languageSelect" class="sr-only" data-i18n="selectLanguage">Language</label>
+            <select id="languageSelect" class="lang-select" aria-label="Select Language">
+              <option value="en">English</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- SECTION 1: HOME DASHBOARD -->
+        <section id="view-home" class="view-section active" aria-labelledby="homeHeroHeading">
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="hero-badge" data-i18n="heroBadge">100% On-Device & Offline Ready</span>
+              <h2 id="homeHeroHeading" class="hero-title" data-i18n="heroTitle">Protect Your Crops with Instant Field Support</h2>
+              <p class="hero-desc" data-i18n="heroDesc">Scan crop leaves using browser TensorFlow.js AI, read local farming guidance in English, Telugu, or Hindi, listen with voice output, and review saved scans anytime.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-navigate="detect">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span data-i18n="ctaScanCrop">Scan Crop Leaf</span>
+                </button>
+                <button type="button" class="btn btn-outline-light" data-navigate="guide">
+                  <span data-i18n="ctaOpenGuide">Open Farming Guide</span>
+                </button>
+                <button type="button" class="btn btn-outline-light" id="homeVoiceIntroBtn">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span data-i18n="ctaListenOverview">Listen Overview</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-stats-grid">
+              <div class="stat-tile">
+                <span class="stat-label" data-i18n="statSavedScans">Saved Scans</span>
+                <strong class="stat-value" id="homeScanCount">0</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label" data-i18n="statModelStatus">AI Model</span>
+                <strong class="stat-value stat-value-sm" id="homeModelStatus" data-i18n="checkingModel">Checking...</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label" data-i18n="statGuideTopics">Guide Topics</span>
+                <strong class="stat-value" id="homeGuideCount">8</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label" data-i18n="statLanguage">Language</span>
+                <strong class="stat-value stat-value-sm" id="homeLanguageLabel">English</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header-row">
+            <h3 class="section-heading" data-i18n="featuresHeading">Core Farming Tools</h3>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon-wrap icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <h4 data-i18n="featureDetectTitle">Crop Disease Detection</h4>
+              <p data-i18n="featureDetectDesc">Capture a leaf photo with your camera or upload from gallery. Runs locally in your browser with TensorFlow.js.</p>
+              <button type="button" class="feature-link" data-navigate="detect">
+                <span data-i18n="featureOpen">Open Tool</span> →
+              </button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon-wrap icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+              </div>
+              <h4 data-i18n="featureGuideTitle">Offline Farming Guide</h4>
+              <p data-i18n="featureGuideDesc">Access practical crop care, disease symptoms, soil health, and safe pest control tips completely offline.</p>
+              <button type="button" class="feature-link" data-navigate="guide">
+                <span data-i18n="featureBrowse">Browse Guide</span> →
+              </button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon-wrap icon-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+              </div>
+              <h4 data-i18n="featureHistoryTitle">Local Scan History</h4>
+              <p data-i18n="featureHistoryDesc">Every verified scan is stored privately on this device using IndexedDB so you can track field health over time.</p>
+              <button type="button" class="feature-link" data-navigate="history">
+                <span data-i18n="featureViewHistory">View History</span> →
+              </button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon-wrap icon-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </div>
+              <h4 data-i18n="featureVoiceTitle">Multilingual Voice Output</h4>
+              <p data-i18n="featureVoiceDesc">Listen to farming advice and scan results spoken aloud in English, Telugu, or Hindi using browser speech synthesis.</p>
+              <button type="button" class="feature-link" id="featureVoiceTestBtn">
+                <span data-i18n="featureTestVoice">Test Voice</span> →
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION 2: CROP DISEASE DETECTION -->
+        <section id="view-detect" class="view-section" aria-labelledby="detectSectionHeading">
+          <div class="model-banner" id="modelStatusBanner" role="status">
+            <div class="model-banner-icon" id="modelBannerIcon">!</div>
+            <div class="model-banner-body">
+              <h3 id="modelBannerTitle" data-i18n="checkingModelTitle">Checking TensorFlow.js Model...</h3>
+              <p id="modelBannerDesc" data-i18n="checkingModelDesc">Looking for local trained model files in /static/models/crop_disease_model/.</p>
+              <div class="model-banner-paths hidden" id="modelMissingDetails">
+                <code dir="ltr">static/models/crop_disease_model/model.json</code>
+                <code dir="ltr">static/models/crop_disease_model/metadata.json</code>
+                <code dir="ltr">static/models/crop_disease_model/weights.bin</code>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="recheckModelBtn" data-i18n="recheckModel">Recheck Model</button>
+          </div>
+
+          <div class="detect-grid">
+            <!-- Left: Upload / Camera Input -->
+            <div class="panel-card">
+              <h3 id="detectSectionHeading" class="panel-title" data-i18n="captureOrUploadTitle">Capture or Upload Leaf Image</h3>
+              <p class="panel-subtitle" data-i18n="captureOrUploadSubtitle">Take a clear photo of a single crop leaf in good daylight for accurate on-device analysis.</p>
+
+              <div class="input-action-row">
+                <label class="btn btn-primary file-btn">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <span data-i18n="uploadPhoto">Upload Photo</span>
+                  <input type="file" id="leafFileInput" accept="image/*" hidden>
+                </label>
+
+                <label class="btn btn-secondary file-btn">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span data-i18n="mobileCameraBtn">Camera Photo</span>
+                  <input type="file" id="leafCameraInput" accept="image/*" capture="environment" hidden>
+                </label>
+
+                <button type="button" id="toggleLiveCameraBtn" class="btn btn-outline">
+                  <span data-i18n="liveCameraBtn">Live Camera</span>
+                </button>
+              </div>
+
+              <!-- Live Camera Preview Area -->
+              <div id="liveCameraContainer" class="camera-box hidden">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <div class="camera-controls">
+                  <button type="button" id="captureFrameBtn" class="btn btn-primary btn-sm" data-i18n="captureFrame">Capture Frame</button>
+                  <button type="button" id="switchCameraBtn" class="btn btn-secondary btn-sm" data-i18n="switchCamera">Switch Camera</button>
+                  <button type="button" id="stopCameraBtn" class="btn btn-danger-outline btn-sm" data-i18n="closeCamera">Close</button>
+                </div>
+              </div>
+
+              <!-- Selected Image Preview -->
+              <div class="preview-frame" id="previewFrame">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="M21 15l-5-5L5 21"/>
+                  </svg>
+                  <p data-i18n="noImageSelected">No leaf image selected yet.</p>
+                </div>
+                <img id="leafPreviewImg" class="preview-img hidden" alt="Selected crop leaf preview">
+              </div>
+
+              <div class="preview-meta-row">
+                <span id="imageMetaText" class="meta-text"></span>
+                <div class="preview-actions">
+                  <button type="button" id="clearImageBtn" class="btn btn-outline btn-sm hidden" data-i18n="clearImage">Clear</button>
+                  <button type="button" id="analyzeBtn" class="btn btn-primary" disabled>
+                    <span data-i18n="analyzeLeafBtn">Analyze Leaf</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: AI Inference Output -->
+            <div class="panel-card">
+              <h3 class="panel-title" data-i18n="analysisResultTitle">Detection Results</h3>
+              <div id="detectionResultArea" class="result-area">
+                <div class="empty-state-box" id="resultEmptyState">
+                  <p data-i18n="resultWaitingPrompt">Select or capture a crop leaf image and click "Analyze Leaf" to run local TensorFlow.js inference.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: OFFLINE FARMING GUIDE -->
+        <section id="view-guide" class="view-section" aria-labelledby="guideSectionHeading">
+          <div class="panel-card">
+            <div class="toolbar-row">
+              <div>
+                <h3 id="guideSectionHeading" class="panel-title" data-i18n="guideTitle">Offline Farming Guide</h3>
+                <p class="panel-subtitle" data-i18n="guideSubtitle">Verified crop protection, soil nutrition, and irrigation practices stored locally on your device.</p>
+              </div>
+              <div class="search-wrap">
+                <input type="search" id="guideSearchInput" class="input-control" data-i18n-placeholder="guideSearchPlaceholder" placeholder="Search crop, disease, or practice...">
+              </div>
+            </div>
+
+            <div class="chip-row" id="guideCategoryChips" role="group" aria-label="Guide Categories"></div>
+          </div>
+
+          <div id="guideCardsGrid" class="guide-grid"></div>
+        </section>
+
+        <!-- SECTION 4: SCAN HISTORY (INDEXEDDB) -->
+        <section id="view-history" class="view-section" aria-labelledby="historySectionHeading">
+          <div class="panel-card">
+            <div class="toolbar-row">
+              <div>
+                <h3 id="historySectionHeading" class="panel-title" data-i18n="historyTitle">Saved Scan History</h3>
+                <p class="panel-subtitle" data-i18n="historySubtitle">Stored locally on this device using IndexedDB. Available even without internet.</p>
+              </div>
+              <div class="history-toolbar-actions">
+                <input type="search" id="historySearchInput" class="input-control" data-i18n-placeholder="historySearchPlaceholder" placeholder="Search saved scans...">
+                <button type="button" id="clearHistoryBtn" class="btn btn-danger-outline btn-sm" data-i18n="clearAllHistory">Clear All</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="historyListGrid" class="history-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile / Android Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="bottom-nav-item active" data-view="home">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="detect">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span data-i18n="navDetect">Crop Scan</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="guide">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span data-i18n="navGuide">Guide</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="history">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span data-i18n="navHistory">History</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Scan Detail Modal -->
+  <div id="scanDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalScanTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalScanTitle"></h3>
+        <button type="button" id="closeModalBtn" class="icon-close-btn" aria-label="Close">×</button>
+      </div>
+      <div id="modalScanBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Local TensorFlow.js & Teachable Machine Libraries (Zero CDN) -->
+  <script src="/static/vendor/tf.min.js" defer></script>
+  <script src="/static/vendor/teachablemachine-image.min.js" defer></script>
+
+  <!-- Modular Vanilla JS -->
+  <script src="/static/js/i18n.js" defer></script>
+  <script src="/static/js/storage.js" defer></script>
+  <script src="/static/js/speech.js" defer></script>
+  <script src="/static/js/disease-knowledge.js" defer></script>
+  <script src="/static/js/guide-data.js" defer></script>
+  <script src="/static/js/guide.js" defer></script>
+  <script src="/static/js/history.js" defer></script>
+  <script src="/static/js/detector.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

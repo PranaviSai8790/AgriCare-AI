@@ -1,0 +1,39 @@
+/* AgriCare AI Design Tokens */
+
+:root {
+  --bg-app: #f3f6f1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e9f1e7;
+  --bg-sidebar: #143d27;
+
+  --text-primary: #14241a;
+  --text-secondary: #465b4d;
+  --text-muted: #657b6d;
+  --text-inverse: #ffffff;
+
+  --brand-primary: #1f6f43;
+  --brand-primary-hover: #175734;
+  --brand-accent: #d97706;
+  --brand-soft: #dcfce7;
+
+  --status-online-bg: #dcfce7;
+  --status-online-text: #166534;
+  --status-offline-bg: #fef3c7;
+  --status-offline-text: #92400e;
+  --status-danger-bg: #fee2e2;
+  --status-danger-text: #991b1b;
+
+  --border-color: #d8e3d6;
+  --shadow-sm: 0 2px 6px rgba(17, 45, 29, 0.06);
+  --shadow-md: 0 10px 26px rgba(17, 45, 29, 0.09);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --sidebar-width: 260px;
+  --topbar-height: 74px;
+  --bottom-nav-height: 68px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", Arial, sans-serif;
+}

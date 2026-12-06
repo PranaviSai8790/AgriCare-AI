@@ -1,0 +1,28 @@
+[
+  {
+    "id": "healthy_leaf",
+    "name": {
+      "en": "Healthy Crop Leaf",
+      "te": "ఆరోగ్యకరమైన పంట ఆకు",
+      "hi": "स्वस्थ फसल की पत्ती"
+    },
+    "advice": {
+      "en": "No disease symptoms detected. Continue balanced irrigation and weekly field checks.",
+      "te": "తెగులు లక్షణాలు కనిపించలేదు. సమతుల్య నీటిపారుదల మరియు వారపు పొలం తనిఖీ కొనసాగించండి.",
+      "hi": "रोग के कोई लक्षण नहीं दिखे। संतुलित सिंचाई और साप्ताहिक खेत निरीक्षण जारी रखें।"
+    }
+  },
+  {
+    "id": "leaf_blight",
+    "name": {
+      "en": "Leaf Blight",
+      "te": "ఆకు మాడు తెగులు",
+      "hi": "पत्ती झुलसा रोग"
+    },
+    "advice": {
+      "en": "Prune affected leaves, avoid overhead watering in the evening, and consult local agriculture officer if spreading.",
+      "te": "సోకిన ఆకులను తొలగించండి, సాయంత్రం పైనుండి నీరు పోయడం మానండి, వ్యాపిస్తే స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.",
+      "hi": "प्रभावित पत्तियां काटें, शाम को ऊपर से सिंचाई न करें, और फैलने पर स्थानीय कृषि अधिकारी से सलाह लें।"
+    }
+  }
+]
